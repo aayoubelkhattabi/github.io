@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayoub Elkhattabi — Network Administrator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,200;0,400;0,700;1,200&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04080f;
+  --bg2:#080d18;
+  --surface:#0c1220;
+  --card:#0f1929;
+  --border:#1a2a3f;
+  --accent:#00d4ff;
+  --accent2:#7c3aed;
+  --gold:#f59e0b;
+  --green:#10b981;
+  --text:#e8f4f8;
+  --muted:#4a6580;
+  --dim:#1e3045;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:8px;height:8px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+#cursor-ring{position:fixed;width:32px;height:32px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;opacity:.5}
+body:hover #cursor{opacity:1}
+
+/* CANVAS */
+#bg-canvas{position:fixed;inset:0;z-index:0;opacity:.7}
+
+/* NOISE OVERLAY */
+body::after{content:'';position:fixed;inset:0;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;opacity:.4}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 32px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 0;mix-blend-mode:normal}
+nav::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(4,8,15,.9),transparent);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;position:relative}
+.nav-logo{font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--accent);text-decoration:none;letter-spacing:.1em}
+.nav-logo::before{content:'> ';opacity:.5}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--accent);transform:scaleX(0);transition:transform .3s}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* STATUS BADGE */
+.status-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:100px;padding:6px 14px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--green);letter-spacing:.06em;margin-bottom:28px}
+.status-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 6px var(--green)}50%{opacity:.3;box-shadow:none}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px}
+.hero-grid{display:grid;grid-template-columns:1fr 360px;gap:80px;align-items:center}
+
+.hero-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px}
+
+.hero-name{font-size:clamp(3rem,6vw,5.5rem);font-weight:700;line-height:1;letter-spacing:-.04em;margin-bottom:4px;position:relative}
+.hero-name .first{display:block;color:var(--text)}
+.hero-name .last{display:block;color:transparent;-webkit-text-stroke:1px var(--accent);position:relative}
+.hero-name .last::after{content:'Elkhattabi';position:absolute;left:0;top:0;color:var(--accent);clip-path:inset(0 100% 0 0);animation:reveal-name 1.2s 0.8s cubic-bezier(.77,0,.18,1) forwards}
+@keyframes reveal-name{to{clip-path:inset(0 0% 0 0)}}
+
+.hero-title{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--accent);margin:20px 0 16px;letter-spacing:.02em}
+.hero-title .cursor-blink{animation:cursor-blink .8s infinite}
+@keyframes cursor-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+.hero-desc{font-size:1.05rem;color:var(--muted);line-height:1.75;max-width:520px;margin-bottom:40px}
+
+.cta-group{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.04em;text-decoration:none;transition:all .25s;position:relative;overflow:hidden;cursor:none}
+.btn-primary{background:var(--accent);color:#000;font-weight:700}
+.btn-primary::before{content:'';position:absolute;inset:0;background:#000;transform:translateX(-101%);transition:transform .3s cubic-bezier(.77,0,.18,1)}
+.btn-primary:hover::before{transform:translateX(0)}
+.btn-primary:hover{color:#fff}
+.btn-primary span{position:relative;z-index:1}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.05)}
+
+/* HERO TERMINAL */
+.terminal{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(0,212,255,.05)}
+.terminal-bar{background:var(--card);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.terminal-title{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);margin-left:auto;letter-spacing:.06em}
+.terminal-body{padding:20px 20px 24px;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:2}
+.t-line{display:flex;gap:10px;opacity:0;animation:t-appear .3s forwards}
+.t-prompt{color:var(--accent2)}.t-cmd{color:var(--accent)}.t-out{color:var(--muted);padding-left:20px}
+.t-success{color:var(--green)}.t-val{color:var(--gold)}
+
+/* SECTION */
+section{padding:100px 0;position:relative;z-index:2}
+.s-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.s-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;letter-spacing:-.03em;margin-bottom:56px;line-height:1.1}
+.s-title em{font-style:normal;color:var(--accent)}
+
+/* SKILLS — HEX GRID */
+.hex-grid{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:48px}
+.hex-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px 16px;transition:all .3s;cursor:none;flex:1;min-width:180px}
+.hex-item:hover{border-color:var(--accent);background:rgba(0,212,255,.06);transform:translateY(-3px)}
+.hex-item:hover .hex-icon{color:var(--accent)}
+.hex-icon{font-size:1.3rem;margin-bottom:10px;color:var(--muted);transition:color .3s}
+.hex-name{font-weight:600;font-size:.9rem;margin-bottom:10px}
+.hex-tags{display:flex;flex-wrap:wrap;gap:4px}
+.hex-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);background:var(--dim);border-radius:3px;padding:2px 7px;letter-spacing:.03em}
+
+/* SKILLS BAR */
+.skill-bars{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px}
+.bar-item{margin-bottom:4px}
+.bar-header{display:flex;justify-content:space-between;margin-bottom:7px}
+.bar-name{font-size:.85rem;font-weight:500}
+.bar-pct{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent)}
+.bar-track{height:3px;background:var(--dim);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.bar-fill.animate{transform:scaleX(1)}
+
+/* EXPERIENCE — TIMELINE */
+.tl{position:relative;padding-left:32px}
+.tl::before{content:'';position:absolute;left:0;top:6px;bottom:0;width:1px;background:linear-gradient(to bottom,var(--accent),var(--accent2),transparent)}
+.tl-item{position:relative;padding-bottom:52px;opacity:0;transform:translateX(-16px);transition:opacity .6s,transform .6s}
+.tl-item.show{opacity:1;transform:translateX(0)}
+.tl-node{position:absolute;left:-36px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent),0 0 12px var(--accent)}
+.tl-when{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--accent2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.tl-role{font-size:1.1rem;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.tl-org{font-size:.88rem;color:var(--muted);margin-bottom:14px}
+.tl-bullets{list-style:none}
+.tl-bullets li{font-size:.9rem;color:var(--muted);padding:4px 0 4px 18px;position:relative;line-height:1.6}
+.tl-bullets li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:1px;background:var(--accent)}
+.tl-bullets li strong{color:var(--text);font-weight:500}
+
+/* CERTS */
+.certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cert{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:all .3s}
+.cert:hover{border-color:var(--gold);transform:translateY(-2px)}
+.cert-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.cert-icon.cisco{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2)}
+.cert-icon.itil{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2)}
+.cert-icon.linux{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)}
+.cert-icon.other{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2)}
+.cert-name{font-weight:600;font-size:.85rem;line-height:1.3;margin-bottom:3px}
+.cert-from{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted)}
+
+/* STATS ROW */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:80px}
+.stat{background:var(--card);border:1px solid var(--border);padding:28px 24px;text-align:center;transition:border-color .3s}
+.stat:first-child{border-radius:8px 0 0 8px}
+.stat:last-child{border-radius:0 8px 8px 0}
+.stat:hover{border-color:var(--accent)}
+.stat-n{font-size:2.6rem;font-weight:700;letter-spacing:-.04em;line-height:1;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+
+/* LANGUAGES */
+.langs{display:flex;gap:12px;flex-wrap:wrap}
+.lang{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;align-items:center;gap:12px;transition:all .3s}
+.lang:hover{border-color:var(--accent);transform:translateY(-2px)}
+.lang-flag{font-size:1.4rem}
+.lang-info{}
+.lang-n{font-weight:600;font-size:.9rem}
+.lang-l{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:.06em}
+
+/* CONTACT */
+.contact-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:64px;position:relative;overflow:hidden;text-align:center}
+.contact-wrap::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(0,212,255,.06),transparent 70%);pointer-events:none}
+.contact-title{font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-.03em;margin-bottom:12px}
+.contact-sub{color:var(--muted);font-size:1rem;margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto}
+.contact-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.contact-line{display:flex;justify-content:center;gap:24px;margin-top:32px;flex-wrap:wrap}
+.contact-item{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.contact-item::before{content:'';width:4px;height:4px;background:var(--accent);border-radius:50%}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:32px 0;position:relative;z-index:2}
+footer .wrap{display:flex;justify-content:space-between;align-items:center}
+.foot-logo{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent)}
+.foot-copy{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted)}
+
+/* DIVIDER LINE */
+.line-divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:0 0 80px}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+
+@media(max-width:768px){
+  .hero-grid{grid-template-columns:1fr}
+  .terminal{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .skill-bars{grid-template-columns:1fr}
+  .contact-wrap{padding:36px 24px}
+  nav .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ANIMATED NETWORK BG -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap">
+    <a href="#" class="nav-logo">ayoub.elkhattabi</a>
+    <ul class="nav-links">
+      <li><a href="#skills">skills</a></li>
+      <li><a href="#experience">experience</a></li>
+      <li><a href="#certifications">certs</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Available — Remote & Freelance
+        </div>
+        <p class="hero-label">Network & Systems Administrator</p>
+        <h1 class="hero-name">
+          <span class="first">Ayoub</span>
+          <span class="last">Elkhattabi</span>
+        </h1>
+        <p class="hero-title">
+          <span id="typed-text"></span><span class="cursor-blink">_</span>
+        </p>
+        <p class="hero-desc">
+          8+ years building reliable IT infrastructure across public sector and enterprise. I led the digital transformation of government departments, keep networks alive at 99%+ uptime, and deploy everything from Cisco stacks to Linux server farms.
+        </p>
+        <div class="cta-group">
+          <a href="mailto:ayoubelkhattabi7@gmail.com" class="btn btn-primary">
+            <span>✉ Get in touch</span>
+          </a>
+          <a href="#experience" class="btn btn-ghost">View work ↓</a>
+        </div>
+      </div>
+      <!-- TERMINAL -->
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <span class="terminal-title">ayoub@network ~ sys-info</span>
+        </div>
+        <div class="terminal-body" id="term-body">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="wrap" style="position:relative;z-index:2">
+  <div class="stats reveal">
+    <div class="stat"><div class="stat-n" id="c1">0</div><div class="stat-l">Years Experience</div></div>
+    <div class="stat"><div class="stat-n" id="c2">0</div><div class="stat-l">Depts. Digitized</div></div>
+    <div class="stat"><div class="stat-n" id="c3">0%</div><div class="stat-l">Network Uptime</div></div>
+    <div class="stat"><div class="stat-n" id="c4">0</div><div class="stat-l">Certifications</div></div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <p class="s-eyebrow reveal">Technical Arsenal</p>
+    <h2 class="s-title reveal">What I <em>build</em> with</h2>
+
+    <div class="hex-grid reveal">
+      <div class="hex-item">
+        <div class="hex-icon">🌐</div>
+        <div class="hex-name">Networking</div>
+        <div class="hex-tags">
+          <span class="hex-tag">Cisco IOS</span><span class="hex-tag">HP ProCurve</span>
+          <span class="hex-tag">LAN/WAN</span><span class="hex-tag">VLANs</span>
+          <span class="hex-tag">VPN</span><span class="hex-tag">TCP/IP</span>
+        </div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-icon">🖥️</div>
+        <div class="hex-name">Systems</div>
+        <div class="hex-tags">
+          <span class="hex-tag">Linux</span><span class="hex-tag">Win Server</span>
+          <span class="hex-tag">Active Directory</span><span class="hex-tag">SAMBA</span>
+          <span class="hex-tag">NGINX</span><span class="hex-tag">Apache</span>
+        </div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-icon">🔒</div>
+        <div class="hex-name">Security</div>
+        <div class="hex-tags">
+          <span class="hex-tag">Firewall</span><span class="hex-tag">Access Control</span>
+          <span class="hex-tag">Hardening</span><span class="hex-tag">CCTV/IP</span>
+        </div>
+      </div>
+      <div class="hex-item">
+        <div class="hex-icon">💻</div>
+        <div class="hex-name">Dev</div>
+        <div class="hex-tags">
+          <span class="hex-tag">PHP</span><span class="hex-tag">JavaScript</span>
+          <span class="hex-tag">Python</span><span class="hex-tag">HTML/CSS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-bars reveal">
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Network Administration</span><span class="bar-pct">95%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.95"></div></div></div>
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Linux Systems</span><span class="bar-pct">88%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.88"></div></div></div>
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Cisco Routing & Switching</span><span class="bar-pct">90%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.90"></div></div></div>
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Windows Server / AD</span><span class="bar-pct">85%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.85"></div></div></div>
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Cybersecurity</span><span class="bar-pct">78%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.78"></div></div></div>
+      <div class="bar-item"><div class="bar-header"><span class="bar-name">Web Development</span><span class="bar-pct">72%</span></div><div class="bar-track"><div class="bar-fill" style="--w:.72"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <p class="s-eyebrow reveal">Career History</p>
+    <h2 class="s-title reveal">Where I've <em>worked</em></h2>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-node"></div>
+        <div class="tl-when">Apr 2017 — Present · 8 years</div>
+        <div class="tl-role">Network & Systems Administrator</div>
+        <div class="tl-org">Ouezzane Provincial Council · Ministry of Interior, Morocco</div>
+        <ul class="tl-bullets">
+          <li>Led <strong>full digital transformation</strong> of 3 government departments (HR, Accounting, Projects) — eliminating paper workflows entirely.</li>
+          <li>Designed and maintained <strong>LAN/WAN infrastructure</strong> across multiple administrative floors, sustaining <strong>99%+ uptime</strong>.</li>
+          <li>Deployed and secured file servers, intranet portals, and document management systems for a multi-branch public institution.</li>
+          <li>Built structured digital archiving systems — improving document retrieval speed and regulatory compliance.</li>
+          <li>Managed <strong>Cisco & HP</strong> equipment: configuration, monitoring, incident response, and root-cause analysis.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node" style="background:var(--accent2);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent2),0 0 12px var(--accent2)"></div>
+        <div class="tl-when">Jun 2021 — Sep 2023</div>
+        <div class="tl-role">Network Infrastructure Technician</div>
+        <div class="tl-org">Sté MTVR S.A.R.L · Freelance Contract</div>
+        <ul class="tl-bullets">
+          <li>Deployed <strong>Cisco & HP</strong> switching/routing for enterprise clients with full security hardening.</li>
+          <li>Administered multi-service Linux server environments: <strong>AD, SAMBA, FTP, DNS, NGINX</strong>.</li>
+          <li>Designed and installed <strong>IP surveillance (CCTV)</strong> systems for commercial premises.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node" style="background:var(--gold);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--gold),0 0 12px var(--gold)"></div>
+        <div class="tl-when">Sep 2015 — Mar 2017</div>
+        <div class="tl-role">IT Technician</div>
+        <div class="tl-org">Ayanour, Morocco</div>
+        <ul class="tl-bullets">
+          <li>Diagnosed and resolved hardware/software issues — high client satisfaction and fast turnaround.</li>
+          <li>Configured network peripherals and OS deployments for residential and SMB clients.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node" style="background:var(--green);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--green),0 0 12px var(--green)"></div>
+        <div class="tl-when">Apr 2015 — Aug 2015</div>
+        <div class="tl-role">Systems & Development Intern</div>
+        <div class="tl-org">Crescendo S.A.R.L, Morocco</div>
+        <ul class="tl-bullets">
+          <li>Installed and configured full Linux server stack in live production environment.</li>
+          <li>Developed a <strong>PHP/JS Timesheet web app</strong> used internally by a multinational company.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="wrap">
+    <p class="s-eyebrow reveal">Credentials</p>
+    <h2 class="s-title reveal">Certifications & <em>Training</em></h2>
+    <div class="certs reveal">
+      <div class="cert"><div class="cert-icon cisco">🎖</div><div><div class="cert-name">CCNA — Routing & Switching</div><div class="cert-from">Cisco Certified</div></div></div>
+      <div class="cert"><div class="cert-icon itil">📘</div><div><div class="cert-name">ITIL Foundation</div><div class="cert-from">IT Service Management</div></div></div>
+      <div class="cert"><div class="cert-icon linux">🐧</div><div><div class="cert-name">Linux Fundamentals</div><div class="cert-from">Cisco NetAcad</div></div></div>
+      <div class="cert"><div class="cert-icon other">🐍</div><div><div class="cert-name">Scientific Computing with Python</div><div class="cert-from">freeCodeCamp</div></div></div>
+      <div class="cert"><div class="cert-icon other">📊</div><div><div class="cert-name">Excel — Expert Level</div><div class="cert-from">Microsoft</div></div></div>
+      <div class="cert"><div class="cert-icon other">💡</div><div><div class="cert-name">Programming Foundations</div><div class="cert-from">LinkedIn Learning</div></div></div>
+    </div>
+
+    <div style="margin-top:60px" class="reveal">
+      <p class="s-eyebrow" style="margin-bottom:24px">Languages</p>
+      <div class="langs">
+        <div class="lang"><span class="lang-flag">🇲🇦</span><div class="lang-info"><div class="lang-n">Arabic</div><div class="lang-l">Native</div></div></div>
+        <div class="lang"><span class="lang-flag">🇫🇷</span><div class="lang-info"><div class="lang-n">French</div><div class="lang-l">Fluent</div></div></div>
+        <div class="lang"><span class="lang-flag">🇬🇧</span><div class="lang-info"><div class="lang-n">English</div><div class="lang-l">Fluent</div></div></div>
+        <div class="lang"><span class="lang-flag">🇩🇪</span><div class="lang-info"><div class="lang-n">German</div><div class="lang-l">Beginner</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-wrap reveal">
+      <h2 class="contact-title">Let's build something.</h2>
+      <p class="contact-sub">Open to remote roles, international opportunities, and freelance contracts. I respond fast.</p>
+      <div class="contact-btns">
+        <a href="mailto:ayoubelkhattabi7@gmail.com" class="btn btn-primary"><span>✉ Send a message</span></a>
+        <a href="https://linkedin.com/in/ayoubelkhattabi" target="_blank" class="btn btn-ghost">LinkedIn →</a>
+      </div>
+      <div class="contact-line">
+        <span class="contact-item">ayoubelkhattabi7@gmail.com</span>
+        <span class="contact-item">+212 6666 50 639</span>
+        <span class="contact-item">Ouezzane, Morocco</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="foot-logo">AE.</span>
+    <span class="foot-copy">© 2025 Ayoub Elkhattabi — Built with precision.</span>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animRing(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)}
+animRing();
+document.querySelectorAll('a,.btn,.hex-item,.cert,.lang,.stat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';ring.style.width='48px';ring.style.height='48px';ring.style.opacity='.8'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='32px';ring.style.height='32px';ring.style.opacity='.5'});
+});
+
+// NETWORK CANVAS
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,nodes=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+function mkNode(){return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*2+1}}
+for(let i=0;i<80;i++)nodes.push(mkNode());
+function drawNet(){
+  ctx.clearRect(0,0,W,H);
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0||n.x>W)n.vx*=-1;
+    if(n.y<0||n.y>H)n.vy*=-1;
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,212,255,.5)';ctx.fill();
+  });
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<140){
+        ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);
+        const a=1-d/140;
+        ctx.strokeStyle=`rgba(0,212,255,${a*.25})`;ctx.lineWidth=a*1.2;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawNet);
+}
+drawNet();
+
+// TYPED TEXT
+const phrases=['CCNA Certified Network Admin','Linux & Windows Server Expert','Digital Transformation Lead','Available for Remote Work'];
+let pi=0,ci=0,del=false,wait=0;
+const el=document.getElementById('typed-text');
+function type(){
+  if(wait>0){wait--;setTimeout(type,40);return}
+  const p=phrases[pi];
+  if(!del){
+    el.textContent=p.slice(0,ci+1);ci++;
+    if(ci===p.length){del=true;wait=60}
+    setTimeout(type,70);
+  }else{
+    el.textContent=p.slice(0,ci-1);ci--;
+    if(ci===0){del=false;pi=(pi+1)%phrases.length;wait=20}
+    setTimeout(type,35);
+  }
+}
+setTimeout(type,800);
+
+// TERMINAL
+const lines=[
+  {type:'prompt',cmd:'whoami',delay:400},
+  {type:'out',text:'ayoub.elkhattabi',delay:700},
+  {type:'prompt',cmd:'cat experience.txt',delay:1200},
+  {type:'success',text:'8+ years in IT & Networks',delay:1500},
+  {type:'prompt',cmd:'uptime --network',delay:2000},
+  {type:'val',text:'Uptime: 99.97%  ▲',delay:2300},
+  {type:'prompt',cmd:'ls certifications/',delay:2900},
+  {type:'out',text:'CCNA  ITIL  Linux  Python',delay:3200},
+  {type:'prompt',cmd:'ping global --open',delay:3800},
+  {type:'success',text:'Remote-ready. Latency: 0ms',delay:4100},
+];
+const tb=document.getElementById('term-body');
+lines.forEach(l=>{
+  setTimeout(()=>{
+    const div=document.createElement('div');
+    div.className='t-line';
+    if(l.type==='prompt'){
+      div.innerHTML=`<span class="t-prompt">~$</span><span class="t-cmd"> ${l.cmd}</span>`;
+    }else if(l.type==='out'){
+      div.innerHTML=`<span class="t-out">${l.text}</span>`;
+    }else if(l.type==='success'){
+      div.innerHTML=`<span class="t-out t-success">✓ ${l.text}</span>`;
+    }else if(l.type==='val'){
+      div.innerHTML=`<span class="t-out t-val">${l.text}</span>`;
+    }
+    div.style.animationDelay='0s';
+    tb.appendChild(div);
+    setTimeout(()=>div.style.opacity='1',10);
+  },l.delay);
+});
+
+// SCROLL REVEAL
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')});
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal,.tl-item').forEach(el=>revObs.observe(el));
+
+// COUNTERS
+function animCount(el,target,suffix='',dur=1600){
+  let start=null;
+  function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const val=Math.round(p*target);
+    el.textContent=val+suffix;
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      animCount(document.getElementById('c1'),8,'+');
+      animCount(document.getElementById('c2'),3);
+      animCount(document.getElementById('c3'),99,'%');
+      animCount(document.getElementById('c4'),6);
+      statsObs.disconnect();
+    }
+  });
+},{threshold:.5});
+statsObs.observe(document.querySelector('.stats'));
+
+// SKILL BARS
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.bar-fill').forEach((b,i)=>{
+        setTimeout(()=>{
+          b.style.transform=`scaleX(${b.style.getPropertyValue('--w')||1})`;
+          b.classList.add('animate');
+        },i*100);
+      });
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.skill-bars').forEach(el=>barObs.observe(el));
+</script>
+</body>
+</html>
